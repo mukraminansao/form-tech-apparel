@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Product;
+use App\Models\SiteContent;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
@@ -32,7 +33,7 @@ class StorefrontTest extends TestCase
         $product->variants()->update(['stock' => 0]);
         $product->variants()->first()->update(['stock' => 2, 'active' => false, 'color' => 'Cobalt']);
         $this->get('/')->assertInertia(fn (Assert $page) => $page->where('featured.0.colors', []));
-        $home = \App\Models\SiteContent::where('key', 'home')->firstOrFail();
+        $home = SiteContent::where('key', 'home')->firstOrFail();
         $value = $home->value;
         $value['featured_product_ids'] = array_reverse($value['featured_product_ids']);
         $home->update(['value' => $value]);
@@ -87,7 +88,7 @@ class StorefrontTest extends TestCase
         $this->getJson('/catalog/recent?slugs[]=ridge-pullover&slugs[]=vector-cargo-pant&slugs[]=aeroshell-jacket&slugs[]=vector-cargo-pant')
             ->assertOk()->assertJsonCount(2, 'products')->assertJsonPath('products.0.slug', 'vector-cargo-pant')->assertJsonPath('products.1.slug', 'aeroshell-jacket');
         $this->get('/products/aeroshell-jacket')->assertInertia(fn (Assert $page) => $page
-            ->where('related', fn ($items) => collect($items)->every(fn ($item) => !in_array($item['slug'], ['aeroshell-jacket', 'ridge-pullover']) && $item['available'])));
+            ->where('related', fn ($items) => collect($items)->every(fn ($item) => ! in_array($item['slug'], ['aeroshell-jacket', 'ridge-pullover']) && $item['available'])));
         $this->getJson('/catalog/recent?slugs=invalid')->assertUnprocessable();
         $this->getJson('/catalog/recent?'.http_build_query(['slugs' => array_fill(0, 9, 'aeroshell-jacket')]))->assertUnprocessable();
         $this->get('/size-guide')->assertInertia(fn (Assert $page) => $page->has('guides', 29)->has('guides.0.slug'));

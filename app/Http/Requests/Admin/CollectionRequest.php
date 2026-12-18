@@ -8,11 +8,16 @@ use Illuminate\Validation\Rule;
 
 class CollectionRequest extends FormRequest
 {
-    public function authorize(): bool { return (bool) $this->user()?->is_admin; }
+    public function authorize(): bool
+    {
+        return (bool) $this->user()?->is_admin;
+    }
+
     protected function getRedirectUrl(): string
     {
         return $this->route('collection') ? '/admin/collections/'.$this->route('collection')->id.'/edit' : '/admin/collections/create';
     }
+
     public function rules(): array
     {
         return [

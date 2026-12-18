@@ -132,7 +132,9 @@ class CheckoutTest extends TestCase
     {
         [$variant, $key] = $this->prepareCheckout();
         $stock = $variant->stock;
-        OrderItem::creating(function () { throw new \RuntimeException('Simulated snapshot write failure'); });
+        OrderItem::creating(function () {
+            throw new \RuntimeException('Simulated snapshot write failure');
+        });
         try {
             app(PlaceDemoOrder::class)->place($key, session('cart'), session('checkout.quote'), $this->customer());
             $this->fail('Expected simulated failure');

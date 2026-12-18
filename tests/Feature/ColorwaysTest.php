@@ -29,7 +29,9 @@ class ColorwaysTest extends TestCase
             foreach ($colors as $color => $variants) {
                 $this->assertNotNull($product->images->firstWhere('color', $color), $product->slug.' '.$color);
                 $current = $variants->pluck('size')->sort()->values()->all();
-                if ($sizes !== null) $this->assertSame($sizes, $current);
+                if ($sizes !== null) {
+                    $this->assertSame($sizes, $current);
+                }
                 $sizes = $current;
             }
         }

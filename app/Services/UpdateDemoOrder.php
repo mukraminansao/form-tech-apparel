@@ -14,11 +14,13 @@ class UpdateDemoOrder
     {
         DB::transaction(function () use ($order, $status) {
             $locked = Order::whereKey($order->id)->lockForUpdate()->firstOrFail();
-            if ($locked->status === $status) { return; }
+            if ($locked->status === $status) {
+                return;
+            }
             if ($locked->status === 'cancelled') {
                 throw ValidationException::withMessages(['status' => 'Cancelled demo orders cannot be reopened.']);
             }
-            if (! in_array($status, ['new', 'reviewed', 'cancelled'], true)) {
+            if (! in_array($status, Order::STATUSES, true)) {
                 throw ValidationException::withMessages(['status' => 'Choose a valid demo order status.']);
             }
             if ($status === 'cancelled') {
@@ -28,7 +30,9 @@ class UpdateDemoOrder
                 Product::whereIn('id', $productIds)->orderBy('id')->lockForUpdate()->get();
                 $variants = Variant::whereIn('id', $ids)->orderBy('id')->lockForUpdate()->get()->keyBy('id');
                 foreach ($items as $item) {
-                    if ($variant = $variants->get($item->variant_id)) { $variant->increment('stock', $item->quantity); }
+                    if ($variant = $variants->get($item->variant_id)) {
+                        $variant->increment('stock', $item->quantity);
+                    }
                 }
             }
             $locked->update(['status' => $status]);

@@ -7,14 +7,20 @@ use App\Http\Requests\CheckoutRequest;
 use App\Models\Order;
 use App\Services\CartSnapshot;
 use App\Services\PlaceDemoOrder;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
+use Inertia\Response;
 
 class CheckoutController extends Controller
 {
-    public function show(Request $request, CartSnapshot $snapshot)
+    /**
+     * Show checkout and pin a quote (quantities and prices) to an idempotency key.
+     * The key is reused while the quote is unchanged, so resubmits never duplicate orders.
+     */
+    public function show(Request $request, CartSnapshot $snapshot): Response|RedirectResponse
     {
         $cart = $request->session()->get('cart', []);
         $summary = $snapshot->get($cart);
@@ -29,7 +35,7 @@ class CheckoutController extends Controller
         return Inertia::render('storefront/checkout', [...$summary, 'checkoutKey' => $key]);
     }
 
-    public function store(CheckoutRequest $request, PlaceDemoOrder $service)
+    public function store(CheckoutRequest $request, PlaceDemoOrder $service): RedirectResponse
     {
         $key = $request->validated('key');
         $completed = $request->session()->get('completed_checkouts', []);
@@ -52,7 +58,7 @@ class CheckoutController extends Controller
         return to_route('order-confirmation', ['reference' => $order->public_reference]);
     }
 
-    public function confirmation(string $reference)
+    public function confirmation(string $reference): Response
     {
         $order = Order::with('items')->where('public_reference', $reference)->firstOrFail();
 

@@ -15,7 +15,18 @@ class Product extends Model
         return ['active' => 'boolean', 'featured' => 'boolean', 'size_guide' => 'array'];
     }
 
-    public function variants(): HasMany { return $this->hasMany(Variant::class); }
-    public function images(): HasMany { return $this->hasMany(ProductImage::class)->orderBy('position'); }
-    public function collections(): BelongsToMany { return $this->belongsToMany(Collection::class); }
+    public function variants(): HasMany
+    {
+        return $this->hasMany(Variant::class);
+    }
+
+    public function images(): HasMany
+    {
+        return $this->hasMany(ProductImage::class)->orderBy('position');
+    }
+
+    public function collections(): BelongsToMany
+    {
+        return $this->belongsToMany(Collection::class);
+    }
 }

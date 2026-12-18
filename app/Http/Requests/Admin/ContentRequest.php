@@ -10,12 +10,18 @@ use Illuminate\Validation\Rule;
 class ContentRequest extends FormRequest
 {
     protected $redirect = '/admin/content';
-    public function authorize(): bool { return (bool) $this->user()?->is_admin; }
+
+    public function authorize(): bool
+    {
+        return (bool) $this->user()?->is_admin;
+    }
+
     public static function destinations(): array
     {
         return [...['/', '/#collections', '/shop', '/technology', '/about', '/size-guide'],
             ...Collection::where('active', true)->pluck('slug')->map(fn ($slug) => '/collections/'.$slug)->all()];
     }
+
     public function rules(): array
     {
         $rules = ['revision' => ['required', 'string', 'size:64'], 'announcement' => ['required', 'string', 'max:160'],
@@ -34,6 +40,7 @@ class ContentRequest extends FormRequest
             $rules[$button.'_label'] = ['required', 'string', 'max:40'];
             $rules[$button.'_href'] = ['required', Rule::in(self::destinations())];
         }
+
         return $rules;
     }
 }

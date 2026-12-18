@@ -37,13 +37,16 @@ class CurateStorefrontCollections
                 $collection->products()->detach($remove);
                 $collection->products()->syncWithoutDetaching($add->all());
                 $descriptionUpdated = $collection->description === $oldDescriptions[$slug];
-                if ($descriptionUpdated) $collection->update(['description' => $definition['description']]);
+                if ($descriptionUpdated) {
+                    $collection->update(['description' => $definition['description']]);
+                }
                 $result[$slug] = [
                     'added' => $add->count(), 'removed' => $remove->count(),
                     'total' => $collection->products()->count(), 'description_updated' => $descriptionUpdated,
                     'unmatched_original_slugs' => $knownSlugs->diff($products->keys())->values()->all(),
                 ];
             }
+
             return $result;
         });
     }

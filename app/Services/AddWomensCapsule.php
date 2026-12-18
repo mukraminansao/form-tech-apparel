@@ -20,11 +20,12 @@ class AddWomensCapsule
         $entries = $this->entries();
         foreach ($entries as $entry) {
             foreach ($entry['colors'] as $color) {
-                if (!is_file(public_path('images/products/'.$entry['slug'].'-'.Str::slug($color).'.png'))) {
+                if (! is_file(public_path('images/products/'.$entry['slug'].'-'.Str::slug($color).'.png'))) {
                     throw new RuntimeException('Missing capsule color image: '.$entry['slug'].' '.$color);
                 }
             }
         }
+
         return DB::transaction(function () use ($entries) {
             $result = ['products' => 0, 'variants' => 0, 'images' => 0, 'collections' => 0, 'descriptions' => 0];
             $women = Collection::where('slug', 'women')->lockForUpdate()->firstOrFail();
@@ -39,10 +40,14 @@ class AddWomensCapsule
                 $originalImage = '/images/products/'.$entry['slug'].'-'.Str::slug($entry['colors'][0]).'.png';
                 $renamed = Product::where(fn ($q) => $q->whereHas('variants', fn ($variants) => $variants->where('sku', 'like', $prefix.'%'))
                     ->orWhereHas('images', fn ($images) => $images->where('url', $originalImage)))->lockForUpdate()->first();
-                if ($product && $renamed && $product->id !== $renamed->id) throw new RuntimeException('Capsule slug conflicts with a renamed product: '.$entry['slug']);
+                if ($product && $renamed && $product->id !== $renamed->id) {
+                    throw new RuntimeException('Capsule slug conflicts with a renamed product: '.$entry['slug']);
+                }
                 $product ??= $renamed;
-                if ($product && !$renamed) throw new RuntimeException('Existing non-capsule product uses slug: '.$entry['slug']);
-                $created = !$product;
+                if ($product && ! $renamed) {
+                    throw new RuntimeException('Existing non-capsule product uses slug: '.$entry['slug']);
+                }
+                $created = ! $product;
                 if ($created) {
                     $measurements = $entry['kind'] === 'upper'
                         ? ['XS' => '78–84', 'S' => '85–91', 'M' => '92–98', 'L' => '99–105', 'XL' => '106–112']
@@ -53,7 +58,9 @@ class AddWomensCapsule
                     ]);
                     $result['products']++;
                 }
-                if (!$created) continue;
+                if (! $created) {
+                    continue;
+                }
                 foreach ($entry['colors'] as $colorIndex => $color) {
                     foreach (['XS', 'S', 'M', 'L', 'XL'] as $size) {
                         $variant = $product->variants()->firstOrCreate(['sku' => $prefix.($colorIndex + 1).'-'.$size], [
@@ -69,7 +76,9 @@ class AddWomensCapsule
                 // Existing associations, names, activity, prices and stock remain staff-owned.
                 if ($created) {
                     $groups = [$women->id, $capsule->id, $arrivals->id];
-                    if ($entry['category']) $groups[] = Collection::where('slug', $entry['category'])->firstOrFail()->id;
+                    if ($entry['category']) {
+                        $groups[] = Collection::where('slug', $entry['category'])->firstOrFail()->id;
+                    }
                     $product->collections()->attach($groups);
                 }
             }
@@ -78,6 +87,7 @@ class AddWomensCapsule
                 $women->update(['description' => app(CurateStorefrontCollections::class)->definitions()['women']['description']]);
                 $result['descriptions']++;
             }
+
             return $result;
         }, attempts: 3);
     }

@@ -1,14 +1,14 @@
 <?php
 
+use App\Http\Controllers\Admin\CatalogController;
+use App\Http\Controllers\Admin\ManagementController;
+use App\Http\Controllers\Storefront\CartController;
+use App\Http\Controllers\Storefront\CheckoutController;
+use App\Http\Controllers\Storefront\SeoController;
+use App\Http\Controllers\Storefront\StorefrontController;
 use App\Http\Middleware\EnsureAdmin;
 use Illuminate\Support\Facades\Route;
 use Laravel\Fortify\Http\Controllers\AuthenticatedSessionController;
-use App\Http\Controllers\Storefront\StorefrontController;
-use App\Http\Controllers\Storefront\CartController;
-use App\Http\Controllers\Storefront\CheckoutController;
-use App\Http\Controllers\Admin\CatalogController;
-use App\Http\Controllers\Admin\ManagementController;
-use App\Http\Controllers\Storefront\SeoController;
 
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthenticatedSessionController::class, 'create'])->name('login');

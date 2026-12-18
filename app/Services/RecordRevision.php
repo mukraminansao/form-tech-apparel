@@ -18,6 +18,7 @@ class RecordRevision
         } elseif ($record instanceof Collection) {
             $values[] = $record->products()->orderBy('products.id')->pluck('products.id')->all();
         }
+
         return hash('sha256', serialize($values));
     }
 }

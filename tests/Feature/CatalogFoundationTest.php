@@ -5,8 +5,10 @@ namespace Tests\Feature;
 use App\Models\Collection;
 use App\Models\Product;
 use App\Models\SiteContent;
+use App\Services\CurateStorefrontCollections;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Inertia\Testing\AssertableInertia;
 use Tests\TestCase;
 
 class CatalogFoundationTest extends TestCase
@@ -66,11 +68,11 @@ class CatalogFoundationTest extends TestCase
         $this->assertNotContains('strata-rain-shell', $men);
         $this->withoutVite();
         config(['inertia.ssr.enabled' => false]);
-        $this->get('/collections/women')->assertInertia(fn (\Inertia\Testing\AssertableInertia $page) => $page
+        $this->get('/collections/women')->assertInertia(fn (AssertableInertia $page) => $page
             ->where('filters.sort', 'curated')->where('products.0.slug', 'halo-cropped-shell')->where('products.1.slug', 'linea-longline-vest'));
-        $this->get('/collections/men')->assertInertia(fn (\Inertia\Testing\AssertableInertia $page) => $page
+        $this->get('/collections/men')->assertInertia(fn (AssertableInertia $page) => $page
             ->where('filters.sort', 'curated')->where('products.0.slug', 'aeroshell-jacket'));
-        $this->get('/collections/women?sort=price-asc')->assertInertia(fn (\Inertia\Testing\AssertableInertia $page) => $page
+        $this->get('/collections/women?sort=price-asc')->assertInertia(fn (AssertableInertia $page) => $page
             ->where('filters.sort', 'price-asc')->where('products.0.slug', 'fold-beanie'));
     }
 
@@ -89,7 +91,7 @@ class CatalogFoundationTest extends TestCase
         $variant = Product::where('slug', 'aeroshell-jacket')->firstOrFail()->variants()->firstOrFail();
         $variant->update(['stock' => 3, 'sku' => 'STAFF-CURATION-CHECK']);
         $primary = Collection::where('slug', 'technical-jackets')->firstOrFail()->products()->pluck('products.id')->all();
-        $curator = app(\App\Services\CurateStorefrontCollections::class);
+        $curator = app(CurateStorefrontCollections::class);
         $result = $curator->apply();
         $this->assertSame(6, $result['men']['removed']);
         $this->assertSame(10, $result['women']['removed']);

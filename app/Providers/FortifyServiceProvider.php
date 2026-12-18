@@ -24,6 +24,7 @@ class FortifyServiceProvider extends ServiceProvider
         Fortify::loginView(fn () => Inertia::render('auth/login'));
         Fortify::authenticateUsing(function (Request $request) {
             $user = User::where('email', Str::lower($request->string('email')->toString()))->first();
+
             return $user && $user->is_admin && Hash::check($request->string('password')->toString(), $user->password)
                 ? $user : null;
         });

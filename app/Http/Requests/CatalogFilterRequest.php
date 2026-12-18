@@ -10,7 +10,10 @@ use Inertia\Inertia;
 
 class CatalogFilterRequest extends FormRequest
 {
-    public function authorize(): bool { return true; }
+    public function authorize(): bool
+    {
+        return true;
+    }
 
     public function rules(): array
     {

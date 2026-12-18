@@ -7,5 +7,9 @@ use Illuminate\Database\Eloquent\Model;
 class SiteContent extends Model
 {
     protected $fillable = ['key', 'value'];
-    protected function casts(): array { return ['value' => 'array']; }
+
+    protected function casts(): array
+    {
+        return ['value' => 'array'];
+    }
 }

@@ -9,7 +9,10 @@ use Illuminate\Validation\Validator;
 
 class ProductRequest extends FormRequest
 {
-    public function authorize(): bool { return (bool) $this->user()?->is_admin; }
+    public function authorize(): bool
+    {
+        return (bool) $this->user()?->is_admin;
+    }
 
     protected function getRedirectUrl(): string
     {
@@ -36,10 +39,13 @@ class ProductRequest extends FormRequest
             'variants.*.active' => ['required', 'boolean'], 'variants.*.updated_at' => ['nullable', 'string'],
         ];
         foreach ((array) $this->input('variants', []) as $index => $variant) {
-            if (! is_array($variant)) { continue; }
+            if (! is_array($variant)) {
+                continue;
+            }
             $id = in_array($variant['id'] ?? null, $owned, true) ? $variant['id'] : null;
             $rules['variants.'.$index.'.sku'] = [...$rules['variants.*.sku'], Rule::unique('variants', 'sku')->ignore($id)];
         }
+
         return $rules;
     }
 
@@ -48,11 +54,17 @@ class ProductRequest extends FormRequest
         return [function (Validator $validator) {
             $variants = collect($this->input('variants', []))->filter(fn ($v) => is_array($v));
             $pairs = $variants->map(fn ($v) => [$v['size'] ?? '', $v['color'] ?? '']);
-            if ($pairs->uniqueStrict()->count() !== $pairs->count()) { $validator->errors()->add('variants', 'Each size/color combination must be unique.'); }
+            if ($pairs->uniqueStrict()->count() !== $pairs->count()) {
+                $validator->errors()->add('variants', 'Each size/color combination must be unique.');
+            }
             $owned = $this->route('product')?->variants()->pluck('id')->all() ?? [];
-            if (array_diff($owned, $variants->pluck('id')->all())) { $validator->errors()->add('variants', 'Keep existing variants and deactivate them instead of removing them.'); }
+            if (array_diff($owned, $variants->pluck('id')->all())) {
+                $validator->errors()->add('variants', 'Keep existing variants and deactivate them instead of removing them.');
+            }
             foreach (array_keys((array) $this->input('size_guide.measurements', [])) as $size) {
-                if (strlen((string) $size) > 32 || trim((string) $size) === '') { $validator->errors()->add('size_guide.measurements', 'Size labels must contain 1–32 characters.'); }
+                if (strlen((string) $size) > 32 || trim((string) $size) === '') {
+                    $validator->errors()->add('size_guide.measurements', 'Size labels must contain 1–32 characters.');
+                }
             }
         }];
     }

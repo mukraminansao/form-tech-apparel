@@ -5,6 +5,9 @@ namespace Database\Seeders;
 use App\Models\Collection;
 use App\Models\Product;
 use App\Models\SiteContent;
+use App\Services\AddCatalogColorways;
+use App\Services\AddWomensCapsule;
+use App\Services\CurateStorefrontCollections;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -32,7 +35,7 @@ class DatabaseSeeder extends Seeder
         }
 
         DB::transaction(function () use ($catalog) {
-            $edits = app(\App\Services\CurateStorefrontCollections::class)->definitions();
+            $edits = app(CurateStorefrontCollections::class)->definitions();
             $collections = [];
             foreach ([
                 'technical-jackets' => ['Technical Jackets', 'Architectural shells, parkas and lighter outer layers.'],
@@ -86,7 +89,9 @@ class DatabaseSeeder extends Seeder
                 ]);
                 $groups = [$collections[$entry['category']]->id];
                 foreach ($edits as $slug => $edit) {
-                    if (in_array($product->slug, $edit['products'], true)) $groups[] = $collections[$slug]->id;
+                    if (in_array($product->slug, $edit['products'], true)) {
+                        $groups[] = $collections[$slug]->id;
+                    }
                 }
                 if ($index < 3 || $featured) {
                     $groups[] = $collections['new-arrivals']->id;
@@ -113,8 +118,8 @@ class DatabaseSeeder extends Seeder
                 'brand_statement' => 'Form follows possibility. An imagined collection of technical clothing for wherever next.',
                 'featured_product_ids' => collect(['aeroshell-jacket', 'vector-cargo-pant', 'ridge-pullover', 'transit-vest'])->map(fn ($slug) => Product::where('slug', $slug)->value('id'))->all(),
             ]]);
-            app(\App\Services\AddCatalogColorways::class)->apply();
-            app(\App\Services\AddWomensCapsule::class)->apply();
+            app(AddCatalogColorways::class)->apply();
+            app(AddWomensCapsule::class)->apply();
         });
     }
 }

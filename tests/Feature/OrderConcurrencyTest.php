@@ -15,7 +15,10 @@ class OrderConcurrencyTest extends TestCase
 {
     use DatabaseMigrations;
 
-    public static function keys(): array { return ['competing orders' => [false], 'duplicate submission' => [true]]; }
+    public static function keys(): array
+    {
+        return ['competing orders' => [false], 'duplicate submission' => [true]];
+    }
 
     #[DataProvider('keys')]
     public function test_concurrent_checkouts_do_not_oversell_or_duplicate(bool $sameKey): void
@@ -35,17 +38,23 @@ class OrderConcurrencyTest extends TestCase
         DB::beginTransaction();
         $variant->product()->lockForUpdate()->first();
         try {
-            foreach ($processes as $process) { $process->setTimeout(20)->start(); }
+            foreach ($processes as $process) {
+                $process->setTimeout(20)->start();
+            }
             $deadline = microtime(true) + 10;
             do {
                 $ready = collect($processes)->every(fn ($process) => str_contains($process->getOutput(), 'ready'));
-                if (! $ready) { usleep(20000); }
+                if (! $ready) {
+                    usleep(20000);
+                }
             } while (! $ready && microtime(true) < $deadline);
             $this->assertTrue($ready, 'Both isolated workers must reach checkout.');
         } finally {
             DB::commit();
         }
-        foreach ($processes as $process) { $process->wait(); }
+        foreach ($processes as $process) {
+            $process->wait();
+        }
         $codes = array_map(fn ($process) => $process->getExitCode(), $processes);
         sort($codes);
         $this->assertSame($sameKey ? [0, 0] : [0, 2], $codes);

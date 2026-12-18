@@ -36,8 +36,12 @@ class WomensCapsuleTest extends TestCase
     public function test_existing_store_addition_preserves_original_stock_prices_and_merchandising(): void
     {
         // Reproduce the pre-capsule store using the real base seeder with its extension disabled.
-        $this->app->instance(AddWomensCapsule::class, new class extends AddWomensCapsule {
-            public function apply(): array { return []; }
+        $this->app->instance(AddWomensCapsule::class, new class extends AddWomensCapsule
+        {
+            public function apply(): array
+            {
+                return [];
+            }
         });
         $this->seed();
         $this->app->forgetInstance(AddWomensCapsule::class);
